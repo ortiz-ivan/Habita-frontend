@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Brand ──────────────────────────────────────────────── */
+  --color-brand:              #E0613A;
+  --color-brand-hover:        #C9522E;
+  --color-brand-light:        #FAECE7;
+  --color-brand-amber:        #FAC775;
+  --color-brand-amber-light:  #2a1400;
+  --color-amber-text:         #FAC775;
+  --color-amber-dark:         #F5DCC7;
+
+  /* ── Sidebar — dark unified ─────────────────────────────── */
+  --color-sidebar-bg:         #0e0e0e;
+  --color-sidebar-border:     #1e1e1e;
+  --color-sidebar-hover:      rgba(255,255,255,0.04);
+  --color-sidebar-hover-alt:  rgba(255,255,255,0.04);
+  --color-sidebar-active:     rgba(224, 97, 58, 0.10);
+  --color-sidebar-active-text: #E0613A;
+  --color-sidebar-text:       #8a8a86;
+  --color-sidebar-heading:    #F2F2F2;
+  --color-sidebar-subtext:    #8a8a86;
+
+  /* ── Body & Surfaces (5 layers) ─────────────────────────── */
+  --color-body-bg:            #080808;
+  --color-surface-0:          #0e0e0e;
+  --color-surface-1:          #141414;
+  --color-surface-2:          #1c1c1c;
+  --color-surface-3:          #242424;
+
+  /* ── Borders ─────────────────────────────────────────────── */
+  --color-border:             #222222;
+  --color-border-subtle:      #1a1a1a;
+  --color-border-strong:      #333333;
+
+  /* ── Text ────────────────────────────────────────────────── */
+  --color-fg:                 #F2F2F2;
+  --color-stone-text:         #A0A09C;
+  --color-stone-dark:         #e5e5e5;
+
+  /* ── Status — backgrounds ────────────────────────────────── */
+  --color-green-bg:           #0a1f00;
+  --color-green-text:         #7dc947;
+  --color-green-accent:       #7dc947;
+  --color-green-soft:         rgba(125, 201, 71, 0.08);
+  --color-green-border:       rgba(125, 201, 71, 0.20);
+
+  --color-red-bg:             #1f0000;
+  --color-red-text:           #f87171;
+  --color-red-soft:           rgba(248, 113, 113, 0.08);
+  --color-red-border:         rgba(248, 113, 113, 0.20);
+
+  --color-blue-bg:            #0d1f38;
+  --color-blue-text:          #60a5fa;
+  --color-blue-soft:          rgba(96, 165, 250, 0.08);
+  --color-blue-border:        rgba(96, 165, 250, 0.20);
+
+  --color-yellow-bg:          #1c1500;
+  --color-yellow-text:        #fbbf24;
+  --color-yellow-soft:        rgba(251, 191, 36, 0.08);
+  --color-yellow-border:      rgba(251, 191, 36, 0.20);
+
+  --color-amber-soft:         rgba(250, 199, 117, 0.08);
+  --color-amber-border:       rgba(250, 199, 117, 0.20);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  background: var(--color-body-bg);
+  color: var(--color-fg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* ── Scrollbar global ────────────────────────────────────── */
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+/* Chrome / Safari / Edge */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-stone-text);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Keyframes ─────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.4); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0); }
+}
+
+@keyframes shrink-bar {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter {
+  animation: fade-in-up 220ms ease both;
+}
+
+.modal-backdrop-enter {
+  animation: fade-in 180ms ease both;
+}
+
+.modal-panel-enter {
+  animation: scale-in 220ms cubic-bezier(0.34, 1.20, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Autofill — evita el fondo blanco/amarillo del browser ── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface-2) inset !important;
+          box-shadow: 0 0 0 1000px var(--color-surface-2) inset !important;
+  -webkit-text-fill-color: var(--color-stone-dark) !important;
+  caret-color: var(--color-stone-dark);
+  transition: background-color 9999s ease-in-out;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #ea6a3c;
+  box-shadow: 0 0 0 3px rgba(234, 106, 60, 0.15);
+}
+
+/* ── DatePicker (react-day-picker v9) ────────────────────── */
+.rdp-c {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  padding: 12px 14px 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
+  width: 272px;
+  font-family: 'Inter', sans-serif;
+  animation: scale-in 180ms cubic-bezier(0.34,1.2,0.64,1) both;
+}
+.rdp-c-months { display: flex; flex-direction: column; }
+.rdp-c-month  {}
+.rdp-c-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 10px;
+}
+.rdp-c-caption-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-fg);
+  text-transform: capitalize;
+}
+.rdp-c-nav {
+  display: flex;
+  gap: 2px;
+}
+.rdp-c-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--color-stone-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms, color 120ms;
+}
+.rdp-c-nav-btn:hover {
+  background: var(--color-surface-3);
+  color: var(--color-fg);
+}
+.rdp-c-chevron {
+  width: 15px;
+  height: 15px;
+  display: block;
+  fill: currentColor;
+}
+.rdp-c-grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rdp-c-weekdays {}
+.rdp-c-weekday {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--color-stone-text);
+  padding: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  width: 36px;
+}
+.rdp-c-week {}
+.rdp-c-day {
+  width: 36px;
+  height: 36px;
+  padding: 1px;
+  text-align: center;
+}
+.rdp-c-day-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-fg);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  font-family: inherit;
+}
+.rdp-c-day-btn:hover {
+  background: var(--color-surface-3);
+}
+.rdp-c-sel .rdp-c-day-btn {
+  background: var(--color-brand) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+.rdp-c-today .rdp-c-day-btn {
+  border: 1.5px solid rgba(224,97,58,0.55);
+  color: var(--color-brand);
+  font-weight: 500;
+}
+.rdp-c-today.rdp-c-sel .rdp-c-day-btn {
+  border-color: transparent;
+  color: #fff;
+}
+.rdp-c-outside .rdp-c-day-btn {
+  color: var(--color-stone-text);
+  opacity: 0.35;
+}
+.rdp-c-outside .rdp-c-day-btn:hover {
+  background: transparent;
+}
+.rdp-c-disabled .rdp-c-day-btn {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+.rdp-c-disabled .rdp-c-day-btn:hover {
+  background: transparent;
+}
+.rdp-c-hidden {
+  visibility: hidden;
+}
