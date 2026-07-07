@@ -147,13 +147,14 @@ export default function ContratosPage() {
               const fecha = new Date(base)
               fecha.setMonth(fecha.getMonth() + i)
               promises.push(pagosService.create({
-                contrato:    contrato.id,
-                tipo:        'garantia',
-                monto:       i === n - 1 ? total - perCuota * (n - 1) : perCuota,
-                fecha_pago:  fecha.toISOString().slice(0, 10),
-                metodo_pago: 'efectivo',
-                estado:      'pendiente',
-                observacion: n > 1 ? `Garantía — Cuota ${i + 1}/${n}` : 'Garantía',
+                contrato:          contrato.id,
+                tipo:              'garantia',
+                monto:             i === n - 1 ? total - perCuota * (n - 1) : perCuota,
+                fecha_vencimiento: fecha.toISOString().slice(0, 10),
+                fecha_pago:        fecha.toISOString().slice(0, 10),
+                metodo_pago:       'efectivo',
+                estado:            'pendiente',
+                observacion:       n > 1 ? `Garantía — Cuota ${i + 1}/${n}` : 'Garantía',
               }))
             }
           }
@@ -163,13 +164,14 @@ export default function ContratosPage() {
             const current = new Date(contrato.fecha_inicio + 'T12:00:00')
             while (current < fin) {
               promises.push(pagosService.create({
-                contrato:    contrato.id,
-                tipo:        'alquiler',
-                monto:       contrato.monto_mensual,
-                fecha_pago:  current.toISOString().slice(0, 10),
-                metodo_pago: 'efectivo',
-                estado:      'pendiente',
-                observacion: '',
+                contrato:          contrato.id,
+                tipo:              'alquiler',
+                monto:             contrato.monto_mensual,
+                fecha_vencimiento: current.toISOString().slice(0, 10),
+                fecha_pago:        current.toISOString().slice(0, 10),
+                metodo_pago:       'efectivo',
+                estado:            'pendiente',
+                observacion:       '',
               }))
               current.setMonth(current.getMonth() + 1)
             }

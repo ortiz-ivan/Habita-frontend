@@ -55,7 +55,9 @@ export function PagoCard({ p, onEdit, onView, onCobrar }: PagoCardProps) {
       <div className="px-5 py-4 flex-1 flex flex-col gap-3">
         <div>
           <p className="text-xl font-bold leading-tight text-fg">{formatGs(p.monto)}</p>
-          <p className="text-[12px] mt-0.5" style={{ color: 'var(--color-stone-text)' }}>{formatDate(p.fecha_pago)}</p>
+          <p className="text-[12px] mt-0.5" style={{ color: 'var(--color-stone-text)' }}>
+            {p.estado === 'pagado' ? formatDate(p.fecha_pago) : `Vence ${formatDate(p.fecha_vencimiento)}`}
+          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

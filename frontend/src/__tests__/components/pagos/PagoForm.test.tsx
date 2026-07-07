@@ -73,7 +73,7 @@ describe('PagoForm', () => {
       <PagoForm onSubmit={onSubmit} onCancel={onCancel} />,
       { wrapper: createWrapper() }
     )
-    expect(screen.getByText('Seleccionar...')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Seleccionar...')).toBeInTheDocument()
     expect(screen.getByText('Efectivo')).toBeInTheDocument()
     expect(screen.getByText('Pagado')).toBeInTheDocument()
   })
@@ -89,6 +89,20 @@ describe('PagoForm', () => {
       expect(screen.getByText('Seleccioná un contrato')).toBeInTheDocument()
     })
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('filters contrato options by tenant name and selects one', async () => {
+    const user = userEvent.setup()
+    render(
+      <PagoForm onSubmit={onSubmit} onCancel={onCancel} />,
+      { wrapper: createWrapper() }
+    )
+    const input = screen.getByPlaceholderText('Seleccionar...')
+    await user.click(input)
+    await user.type(input, 'garcía')
+    const option = await screen.findByText(/García/)
+    await user.click(option)
+    expect(screen.getByDisplayValue(/García/)).toBeInTheDocument()
   })
 
   it('shows validation error when monto is zero or empty', async () => {
@@ -129,6 +143,7 @@ describe('PagoForm', () => {
       id: 10,
       contrato: { id: 5 },
       monto: 1200000,
+      fecha_vencimiento: '2025-06-01',
       fecha_pago: '2025-06-01',
       metodo_pago: 'efectivo',
       estado: 'pagado',

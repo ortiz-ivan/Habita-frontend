@@ -10,6 +10,7 @@ export const queryKeys = {
     all:           () => ['pagos'] as const,
     list:          (filters?: PagoFilters) => ['pagos', filters] as const,
     pendientes:    () => ['pagos-pendientes'] as const,
+    porVencer:     () => ['pagos-por-vencer'] as const,
     vencidos:      () => ['pagos-vencidos'] as const,
     vencidosCount: () => ['pagos-vencidos-count'] as const,
     dashboard:     (filter: string, fechaParams?: Partial<PagoFilters>) =>

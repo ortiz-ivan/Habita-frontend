@@ -25,7 +25,10 @@ export function PagoDetail({ p, onEdit, onDelete }: PagoDetailProps) {
         <InfoCard label="Monto">
           <p className="font-bold text-fg">{formatGs(p.monto)}</p>
         </InfoCard>
-        <InfoCard label="Fecha" value={formatDate(p.fecha_pago)} />
+        <InfoCard label="Vencimiento" value={formatDate(p.fecha_vencimiento)} />
+        {(p.estado === 'pagado' || p.estado === 'parcial') && (
+          <InfoCard label="Fecha de pago" value={formatDate(p.fecha_pago)} />
+        )}
         <InfoCard label="Método" colSpan={2}>
           <span className="px-2.5 py-1 rounded-lg text-xs font-semibold capitalize" style={{ backgroundColor: met.bg, color: met.text }}>
             {p.metodo_pago}

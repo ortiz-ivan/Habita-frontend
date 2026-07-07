@@ -205,6 +205,7 @@ export interface PagoRead {
   id: number
   contrato: PagoContrato | null
   monto: number
+  fecha_vencimiento: string
   fecha_pago: string
   metodo_pago: MetodoPago
   estado: EstadoPago
@@ -216,6 +217,7 @@ export interface PagoWrite {
   contrato: number
   tipo: TipoPago
   monto: number
+  fecha_vencimiento: string
   fecha_pago: string
   metodo_pago: MetodoPago
   estado: EstadoPago

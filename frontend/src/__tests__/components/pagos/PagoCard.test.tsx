@@ -12,6 +12,7 @@ const basePago: PagoRead = {
     monto_mensual: 1200000,
   },
   monto: 1500000,
+  fecha_vencimiento: '2025-06-01',
   fecha_pago: '2025-06-01',
   estado: 'pagado',
   metodo_pago: 'efectivo',

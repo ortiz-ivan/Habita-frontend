@@ -15,7 +15,7 @@ import PagoForm from '../components/pagos/PagoForm'
 import { IconHome, IconChart, IconDoc, IconMoney, IconBuildingEmpty, IconUsersEmpty } from '../components/ui/icons'
 import { useHabitacionesSummary } from '../hooks/queries/useHabitaciones'
 import { useContratosActivos } from '../hooks/queries/useContratos'
-import { usePagosVencidos, usePagosPendientes, usePagosDashboard, usePagosResumen, useCreatePago, useUpdatePago } from '../hooks/queries/usePagos'
+import { usePagosVencidos, usePagosPendientes, usePagosPorVencer, usePagosDashboard, usePagosResumen, useCreatePago, useUpdatePago } from '../hooks/queries/usePagos'
 import { pagosService } from '../services/pagosService'
 import { queryKeys } from '../lib/queryKeys'
 
@@ -86,7 +86,7 @@ function TenantRow({ pago, onCobrar }: TenantRowProps) {
       <div className="flex-1 min-w-0">
         <p className="text-[14px] font-semibold truncate" style={{ color: 'var(--color-fg)' }}>{nombre || '—'}</p>
         <p className="text-[12px] mt-0.5" style={{ color: 'var(--color-stone-text)' }}>
-          Hab. {pago.contrato?.habitacion_numero} · {formatDate(pago.fecha_pago)}
+          Hab. {pago.contrato?.habitacion_numero} · {formatDate(pago.estado === 'pagado' ? pago.fecha_pago : pago.fecha_vencimiento)}
         </p>
       </div>
       <span className="text-[14px] font-bold shrink-0" style={{ color: 'var(--color-fg)', letterSpacing: '-0.01em' }}>{formatGs(montoMostrar)}</span>
@@ -179,9 +179,9 @@ export default function DashboardPage() {
     setPagoApiError('')
     const today = new Date().toISOString().slice(0, 10)
     if (pago.tipo === 'garantia') {
-      setPagoModal({ open: true, defaultValues: { contrato: pago.contrato?.id, fecha_pago: today }, garantiaPagoId: pago.id })
+      setPagoModal({ open: true, defaultValues: { contrato: pago.contrato?.id, fecha_vencimiento: pago.fecha_vencimiento, fecha_pago: today }, garantiaPagoId: pago.id })
     } else {
-      setPagoModal({ open: true, defaultValues: { id: pago.id, contrato: pago.contrato?.id, monto: pago.monto, fecha_pago: today, estado: 'pagado' }, garantiaPagoId: null })
+      setPagoModal({ open: true, defaultValues: { id: pago.id, contrato: pago.contrato?.id, monto: pago.monto, fecha_vencimiento: pago.fecha_vencimiento, fecha_pago: today, estado: 'pagado' }, garantiaPagoId: null })
     }
   }
 
@@ -212,6 +212,7 @@ export default function DashboardPage() {
   const { data: contratos }                             = useContratosActivos()
   const { data: pagosVencidos }                         = usePagosVencidos()
   const { data: pagosPendientes }                       = usePagosPendientes()
+  const { data: pagosPorVencer }                        = usePagosPorVencer()
   const { data: resumen }                               = usePagosResumen(resumenParams)
   const { data: tenantData, isLoading: tenantLoading }  = usePagosDashboard(tenantFilter, resumenParams)
 
@@ -225,6 +226,7 @@ export default function DashboardPage() {
 
   const vencidosCount   = pagosVencidos?.count  ?? 0
   const pendientesCount = pagosPendientes?.count ?? 0
+  const porVencerCount  = pagosPorVencer?.count ?? 0
   const ingresosMes     = resumen?.ingresos_mes          ?? 0
   const ingresosMesAnt  = resumen?.ingresos_mes_anterior ?? 0
   const montoAdeudado   = resumen?.monto_adeudado        ?? 0
@@ -256,6 +258,11 @@ export default function DashboardPage() {
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0" style={{ backgroundColor: 'var(--color-red-bg)', color: 'var(--color-red-text)', border: '1px solid var(--color-red-border)' }}>
             <svg viewBox="0 0 12 12" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M6 1a5 5 0 1 0 0 10A5 5 0 0 0 6 1ZM4.22 4.22a.75.75 0 0 1 1.06 0L6 4.94l.72-.72a.75.75 0 1 1 1.06 1.06L7.06 6l.72.72a.75.75 0 1 1-1.06 1.06L6 7.06l-.72.72a.75.75 0 0 1-1.06-1.06L4.94 6l-.72-.72a.75.75 0 0 1 0-1.06Z" clipRule="evenodd"/></svg>
             {vencidosCount} vencido{vencidosCount > 1 ? 's' : ''}
+          </span>
+        ) : porVencerCount > 0 ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0" style={{ backgroundColor: 'var(--color-brand-amber-light)', color: 'var(--color-brand-amber)', border: '1px solid var(--color-amber-border)' }}>
+            <svg viewBox="0 0 12 12" fill="currentColor" className="w-3 h-3"><path fillRule="evenodd" d="M5.105 1.67c.394-.683 1.396-.683 1.79 0l4.5 7.794C11.787 10.148 11.29 11 10.5 11h-9c-.79 0-1.287-.852-.895-1.536l4.5-7.794ZM6 4.5a.75.75 0 0 0-.75.75v2a.75.75 0 0 0 1.5 0v-2A.75.75 0 0 0 6 4.5Zm0 5.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clipRule="evenodd"/></svg>
+            {porVencerCount} por vencer
           </span>
         ) : pendientesCount > 0 ? (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0" style={{ backgroundColor: 'var(--color-brand-amber-light)', color: 'var(--color-brand-amber)', border: '1px solid var(--color-amber-border)' }}>

@@ -101,11 +101,12 @@ export default function PagosPage() {
   const { data: allPagos, isLoading: kpiLoading } = usePagosSummary()
   const allResults = allPagos?.results ?? []
   const kpis = {
-    total:     allResults.length,
-    pagado:    allResults.filter(p => p.estado === 'pagado').length,
-    pendiente: allResults.filter(p => p.estado === 'pendiente').length,
-    vencido:   allResults.filter(p => p.estado === 'vencido').length,
-    parcial:   allResults.filter(p => p.estado === 'parcial').length,
+    total:      allResults.length,
+    pagado:     allResults.filter(p => p.estado === 'pagado').length,
+    pendiente:  allResults.filter(p => p.estado === 'pendiente').length,
+    por_vencer: allResults.filter(p => p.estado === 'por_vencer').length,
+    vencido:    allResults.filter(p => p.estado === 'vencido').length,
+    parcial:    allResults.filter(p => p.estado === 'parcial').length,
   }
 
   const createMutation = useCreatePago({ onError: (err) => setApiError(parseApiError(err)) })
@@ -131,7 +132,7 @@ export default function PagosPage() {
   const openCobrar = (p: PagoRead) => {
     const today = new Date().toISOString().slice(0, 10)
     if (p.tipo === 'garantia') {
-      setEditTarget({ contrato: p.contrato?.id, fecha_pago: today })
+      setEditTarget({ contrato: p.contrato?.id, fecha_vencimiento: p.fecha_vencimiento, fecha_pago: today })
       setGarantiaPagoId(p.id)
     } else {
       setEditTarget({ ...p, estado: 'pagado' })
@@ -181,12 +182,13 @@ export default function PagosPage() {
     <div>
       <PageHeader actionLabel="Registrar pago" onAction={openCreate} />
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
-        <KpiCard label="Total"      value={kpis.total}     isLoading={kpiLoading} />
-        <KpiCard label="Pagados"    value={kpis.pagado}    dot={estadoConfig.pagado?.dot}    color={estadoConfig.pagado}    isLoading={kpiLoading} onClick={() => setEstado(estado === 'pagado'    ? '' : 'pagado')}    active={estado === 'pagado'} />
-        <KpiCard label="Pendientes" value={kpis.pendiente} dot={estadoConfig.pendiente?.dot} color={estadoConfig.pendiente} isLoading={kpiLoading} onClick={() => setEstado(estado === 'pendiente' ? '' : 'pendiente')} active={estado === 'pendiente'} />
-        <KpiCard label="Vencidos"   value={kpis.vencido}   dot={estadoConfig.vencido?.dot}   color={estadoConfig.vencido}   isLoading={kpiLoading} onClick={() => setEstado(estado === 'vencido'   ? '' : 'vencido')}   active={estado === 'vencido'} />
-        <KpiCard label="Parciales"  value={kpis.parcial}   dot={estadoConfig.parcial?.dot}   color={estadoConfig.parcial}   isLoading={kpiLoading} onClick={() => setEstado(estado === 'parcial'   ? '' : 'parcial')}   active={estado === 'parcial'} />
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+        <KpiCard label="Total"       value={kpis.total}      isLoading={kpiLoading} />
+        <KpiCard label="Pagados"     value={kpis.pagado}     dot={estadoConfig.pagado?.dot}     color={estadoConfig.pagado}     isLoading={kpiLoading} onClick={() => setEstado(estado === 'pagado'     ? '' : 'pagado')}     active={estado === 'pagado'} />
+        <KpiCard label="Pendientes"  value={kpis.pendiente}  dot={estadoConfig.pendiente?.dot}  color={estadoConfig.pendiente}  isLoading={kpiLoading} onClick={() => setEstado(estado === 'pendiente'  ? '' : 'pendiente')}  active={estado === 'pendiente'} />
+        <KpiCard label="Por vencer"  value={kpis.por_vencer} dot={estadoConfig.por_vencer?.dot} color={estadoConfig.por_vencer} isLoading={kpiLoading} onClick={() => setEstado(estado === 'por_vencer' ? '' : 'por_vencer')} active={estado === 'por_vencer'} />
+        <KpiCard label="Vencidos"    value={kpis.vencido}    dot={estadoConfig.vencido?.dot}    color={estadoConfig.vencido}    isLoading={kpiLoading} onClick={() => setEstado(estado === 'vencido'    ? '' : 'vencido')}    active={estado === 'vencido'} />
+        <KpiCard label="Parciales"   value={kpis.parcial}    dot={estadoConfig.parcial?.dot}    color={estadoConfig.parcial}    isLoading={kpiLoading} onClick={() => setEstado(estado === 'parcial'    ? '' : 'parcial')}    active={estado === 'parcial'} />
       </div>
 
       <div className="rounded mb-8 bg-surface-1 border border-border">

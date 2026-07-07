@@ -11,19 +11,21 @@ import { pagosService } from '../../services/pagosService'
 import { FormField, FormSection, FormFooter, inputClass, SelectInput } from '../ui/ModalParts'
 import { DatePickerInput } from '../ui/DatePickerInput'
 import { MoneyInput } from '../ui/MoneyInput'
+import { ComboboxInput } from '../ui/ComboboxInput'
 
 const schema = z.object({
-  contrato:    z.coerce.number().int().min(1, 'Seleccioná un contrato'),
-  monto:       z.coerce.number().int().min(1, 'Requerido'),
-  fecha_pago:  z.string().min(1, 'Requerido'),
-  metodo_pago: z.enum(['efectivo', 'transferencia', 'tarjeta', 'qr']),
-  estado:      z.enum(['pendiente', 'pagado', 'parcial', 'vencido']),
-  observacion: z.string().optional().default(''),
+  contrato:          z.coerce.number().int().min(1, 'Seleccioná un contrato'),
+  monto:             z.coerce.number().int().min(1, 'Requerido'),
+  fecha_vencimiento: z.string().min(1, 'Requerido'),
+  fecha_pago:        z.string().min(1, 'Requerido'),
+  metodo_pago:       z.enum(['efectivo', 'transferencia', 'tarjeta', 'qr']),
+  estado:            z.enum(['pendiente', 'pagado', 'parcial', 'vencido', 'por_vencer']),
+  observacion:       z.string().optional().default(''),
 })
 
 type FormValues = z.infer<typeof schema>
 
-const NEW_DEFAULTS = { metodo_pago: 'efectivo' as const, estado: 'pagado' as const, observacion: '' }
+const NEW_DEFAULTS = { contrato: '' as unknown as number, metodo_pago: 'efectivo' as const, estado: 'pagado' as const, observacion: '' }
 
 interface PagoFormProps {
   defaultValues?: Partial<Omit<PagoRead, 'contrato'> & { contrato?: number | { id: number } | null }>
@@ -39,7 +41,7 @@ export default function PagoForm({ defaultValues, onSubmit, onCancel, isLoading,
     resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: (defaultValues
       ? { ...NEW_DEFAULTS, ...defaultValues, contrato: typeof defaultValues.contrato === 'object' && defaultValues.contrato != null ? defaultValues.contrato.id : defaultValues.contrato as number | undefined }
-      : { ...NEW_DEFAULTS, fecha_pago: today }) as unknown as Partial<FormValues>,
+      : { ...NEW_DEFAULTS, fecha_vencimiento: today, fecha_pago: today }) as unknown as Partial<FormValues>,
   })
 
   const { data: contratos } = useContratosSelect()
@@ -71,14 +73,24 @@ export default function PagoForm({ defaultValues, onSubmit, onCancel, isLoading,
 
       <FormSection label="Contrato">
         <FormField label="Contrato" error={errors.contrato}>
-          <SelectInput {...register('contrato')}>
-            <option value="">Seleccionar...</option>
-            {contratos?.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.id} — {c.inquilino.apellido}, {c.inquilino.nombre} / Hab. {c.habitacion.numero} ({formatGs(c.monto_mensual)})
-              </option>
-            ))}
-          </SelectInput>
+          <Controller
+            name="contrato"
+            control={control}
+            render={({ field }) => (
+              <ComboboxInput
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="Seleccionar..."
+                searchPlaceholder="Buscar por inquilino, habitación o N° de contrato..."
+                emptyText="No se encontraron contratos"
+                options={(contratos ?? []).map((c) => ({
+                  value: c.id,
+                  label: `${c.id} — ${c.inquilino.apellido}, ${c.inquilino.nombre} / Hab. ${c.habitacion.numero} (${formatGs(c.monto_mensual)})`,
+                  searchText: `${c.id} ${c.inquilino.apellido} ${c.inquilino.nombre} ${c.habitacion.numero}`,
+                }))}
+              />
+            )}
+          />
         </FormField>
       </FormSection>
 
@@ -87,6 +99,17 @@ export default function PagoForm({ defaultValues, onSubmit, onCancel, isLoading,
           <FormField label="Monto (Gs.)" error={errors.monto}>
             <MoneyInput name="monto" control={control as unknown as Control<FieldValues>} placeholder="1.500.000" />
           </FormField>
+          <FormField label="Fecha de vencimiento" error={errors.fecha_vencimiento}>
+            <Controller
+              name="fecha_vencimiento"
+              control={control}
+              render={({ field }) => (
+                <DatePickerInput value={field.value} onChange={field.onChange} />
+              )}
+            />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
           <FormField label="Fecha de pago" error={errors.fecha_pago}>
             <Controller
               name="fecha_pago"
@@ -96,8 +119,6 @@ export default function PagoForm({ defaultValues, onSubmit, onCancel, isLoading,
               )}
             />
           </FormField>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
           <FormField label="Método de pago" error={errors.metodo_pago}>
             <SelectInput {...register('metodo_pago')}>
               <option value="efectivo">Efectivo</option>
@@ -106,11 +127,14 @@ export default function PagoForm({ defaultValues, onSubmit, onCancel, isLoading,
               <option value="qr">QR</option>
             </SelectInput>
           </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
           <FormField label="Estado" error={errors.estado}>
             <SelectInput {...register('estado')}>
               <option value="pagado">Pagado</option>
               <option value="pendiente">Pendiente</option>
               <option value="parcial">Parcial</option>
+              <option value="por_vencer">Por vencer</option>
               <option value="vencido">Vencido</option>
             </SelectInput>
           </FormField>

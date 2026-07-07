@@ -11,6 +11,7 @@ interface MutationOptions<TData = unknown, TVariables = unknown> {
 function invalidatePagos(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: queryKeys.pagos.all() })
   qc.invalidateQueries({ queryKey: queryKeys.pagos.pendientes() })
+  qc.invalidateQueries({ queryKey: queryKeys.pagos.porVencer() })
   qc.invalidateQueries({ queryKey: queryKeys.pagos.vencidos() })
   qc.invalidateQueries({ queryKey: queryKeys.pagos.vencidosCount() })
   qc.invalidateQueries({ queryKey: ['pagos-dashboard'] })
@@ -47,6 +48,13 @@ export function usePagosPendientes() {
   return useQuery({
     queryKey: queryKeys.pagos.pendientes(),
     queryFn:  () => pagosService.list({ estado: 'pendiente', page_size: 1 }),
+  })
+}
+
+export function usePagosPorVencer() {
+  return useQuery({
+    queryKey: queryKeys.pagos.porVencer(),
+    queryFn:  () => pagosService.list({ estado: 'por_vencer', page_size: 1 }),
   })
 }
 
