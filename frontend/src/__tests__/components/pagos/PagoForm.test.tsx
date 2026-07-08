@@ -68,13 +68,30 @@ describe('PagoForm', () => {
     vi.clearAllMocks()
   })
 
-  it('renders the contrato select, method select, and status select', () => {
+  it('renders the contrato select and method select, but no status select when creating', () => {
     render(
       <PagoForm onSubmit={onSubmit} onCancel={onCancel} />,
       { wrapper: createWrapper() }
     )
     expect(screen.getByPlaceholderText('Seleccionar...')).toBeInTheDocument()
     expect(screen.getByText('Efectivo')).toBeInTheDocument()
+    expect(screen.queryByText('Pagado')).not.toBeInTheDocument()
+  })
+
+  it('shows the status select when editing an existing pago', () => {
+    const defaultValues = {
+      id: 10,
+      contrato: { id: 5 },
+      monto: 1200000,
+      fecha_vencimiento: '2025-06-01',
+      fecha_pago: '2025-06-01',
+      metodo_pago: 'efectivo',
+      estado: 'pagado',
+    }
+    render(
+      <PagoForm onSubmit={onSubmit} onCancel={onCancel} defaultValues={defaultValues as any} />,
+      { wrapper: createWrapper() }
+    )
     expect(screen.getByText('Pagado')).toBeInTheDocument()
   })
 

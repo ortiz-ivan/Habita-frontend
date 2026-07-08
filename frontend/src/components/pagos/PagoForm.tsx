@@ -128,17 +128,19 @@ export default function PagoForm({ defaultValues, onSubmit, onCancel, isLoading,
             </SelectInput>
           </FormField>
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Estado" error={errors.estado}>
-            <SelectInput {...register('estado')}>
-              <option value="pagado">Pagado</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="parcial">Parcial</option>
-              <option value="por_vencer">Por vencer</option>
-              <option value="vencido">Vencido</option>
-            </SelectInput>
-          </FormField>
-        </div>
+        {defaultValues?.id && (
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Estado" error={errors.estado}>
+              <SelectInput {...register('estado')}>
+                <option value="pagado">Pagado</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="parcial">Parcial</option>
+                <option value="por_vencer">Por vencer</option>
+                <option value="vencido">Vencido</option>
+              </SelectInput>
+            </FormField>
+          </div>
+        )}
       </FormSection>
 
       <FormSection label="Observaciones">

@@ -57,6 +57,22 @@ describe('getPeriodoFechas', () => {
     })
   })
 
+  describe('hasta_este_mes', () => {
+    it('returns only fecha_hasta at the end of the current calendar month, no fecha_desde', () => {
+      vi.setSystemTime(new Date('2025-06-05T12:00:00Z'))
+      expect(getPeriodoFechas('hasta_este_mes')).toEqual({
+        fecha_hasta: '2025-06-30',
+      })
+    })
+
+    it('handles year boundary correctly (December)', () => {
+      vi.setSystemTime(new Date('2025-12-15T12:00:00Z'))
+      expect(getPeriodoFechas('hasta_este_mes')).toEqual({
+        fecha_hasta: '2025-12-31',
+      })
+    })
+  })
+
   describe('mes_anterior', () => {
     it('returns the cycle before the current active cycle', () => {
       // June 20, dia=1: current cycle=Jun 1–30, previous=May 1–31

@@ -7,7 +7,10 @@ import { Modal } from '../components/ui/Modal'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import PagoForm from '../components/pagos/PagoForm'
 import { PagoCard } from '../components/pagos/PagoCard'
+import { PagoCardGroup } from '../components/pagos/PagoCardGroup'
+import { CobrarComboModal } from '../components/pagos/CobrarComboModal'
 import { PagoDetail } from '../components/pagos/PagoDetail'
+import { groupPagos } from '../utils/pagos'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SkeletonGrid } from '../components/ui/Skeleton'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -17,7 +20,7 @@ import { usePagosList, usePagosSummary, useCreatePago, useUpdatePago, useDeleteP
 import { useContratosSelect } from '../hooks/queries/useContratos'
 import { Pagination } from '../components/ui/Pagination'
 import { SelectInput } from '../components/ui/ModalParts'
-import { estadoConfig, estadoPills, periodoPills, metodoLabel, periodoLabel, getPeriodoFechas } from '../lib/constants/pagos'
+import { estadoConfig, estadoPills, periodoPills, metodoLabel, periodoLabel, getPeriodoFechas, DEFAULT_PERIODO } from '../lib/constants/pagos'
 import { pagosService } from '../services/pagosService'
 import { queryKeys } from '../lib/queryKeys'
 
@@ -70,12 +73,15 @@ export default function PagosPage() {
   const [viewTarget, setViewTarget]         = useState<PagoRead | null>(null)
   const [deleteTarget, setDeleteTarget]     = useState<PagoRead | null>(null)
   const [apiError, setApiError]             = useState('')
+  const [comboCobrar, setComboCobrar]       = useState<{ alquiler: PagoRead; garantia: PagoRead } | null>(null)
+  const [comboSaving, setComboSaving]       = useState(false)
+  const [comboError, setComboError]         = useState('')
   const qc = useQueryClient()
 
   const [search, setSearch]         = useState('')
   const [estado, setEstado]         = useState('')
   const [metodoPago, setMetodoPago] = useState('')
-  const [periodo, setPeriodo]       = useState('')
+  const [periodo, setPeriodo]       = useState(DEFAULT_PERIODO)
   const [contratoId, setContratoId] = useState('')
   const [page, setPage]             = useState(1)
   const debouncedSearch             = useDebounce(search)
@@ -141,6 +147,23 @@ export default function PagosPage() {
     setIsCobrarMode(true); setApiError(''); setViewTarget(null); setModalOpen(true)
   }
 
+  const handleComboCobrar = async ({ fecha_pago, metodo_pago }: { fecha_pago: string; metodo_pago: MetodoPago }) => {
+    if (!comboCobrar) return
+    setComboSaving(true)
+    setComboError('')
+    try {
+      await Promise.all([
+        updateMutation.mutateAsync({ id: comboCobrar.alquiler.id, data: { estado: 'pagado', fecha_pago, metodo_pago } }),
+        updateMutation.mutateAsync({ id: comboCobrar.garantia.id, data: { estado: 'pagado', fecha_pago, metodo_pago } }),
+      ])
+      setComboCobrar(null)
+    } catch (err) {
+      setComboError(parseApiError(err as Error))
+    } finally {
+      setComboSaving(false)
+    }
+  }
+
   const handleSubmit = (data: PagoWrite) => {
     setApiError('')
     const existingId = (editTarget as Partial<PagoRead>)?.id
@@ -165,7 +188,7 @@ export default function PagosPage() {
   }
 
   const isSaving      = createMutation.isPending || updateMutation.isPending
-  const hayFiltros    = search || estado || metodoPago || periodo || contratoId
+  const hayFiltros    = search || estado || metodoPago || (periodo && periodo !== DEFAULT_PERIODO) || contratoId
   const count         = data?.count
   const contratoLabel = selectedContrato
     ? `${selectedContrato.inquilino.apellido}, ${selectedContrato.inquilino.nombre} · Hab. ${selectedContrato.habitacion.numero}`
@@ -175,7 +198,7 @@ export default function PagosPage() {
     estado     && { key: 'estado',     dot: estadoConfig[estado as EstadoPago]?.dot, color: estadoConfig[estado as EstadoPago]?.text, label: estadoConfig[estado as EstadoPago]?.label ?? estado,          onRemove: () => setEstado('') },
     metodoPago && { key: 'metodoPago', label: metodoLabel[metodoPago as MetodoPago] ?? metodoPago,                                                                             onRemove: () => setMetodoPago('') },
     contratoId && { key: 'contrato',   label: contratoLabel,                                                                                                     onRemove: () => setContratoId('') },
-    periodo    && { key: 'periodo',    label: (periodoLabel[periodo] ?? periodo) + (diaInicio !== 1 ? ` · día ${diaInicio}` : ''),                              onRemove: () => setPeriodo('') },
+    periodo    && { key: 'periodo',    label: (periodoLabel[periodo] ?? periodo) + (diaInicio !== 1 && periodo !== DEFAULT_PERIODO ? ` · día ${diaInicio}` : ''), onRemove: () => setPeriodo('') },
   ].filter(Boolean) as Array<{ key: string; isSearch?: true; dot?: string; color?: string; label: string; onRemove: () => void }>
 
   return (
@@ -278,8 +301,17 @@ export default function PagosPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
-            {data.results.map((p) => (
-              <PagoCard key={p.id} p={p} onEdit={openEdit} onView={setViewTarget} onCobrar={openCobrar} />
+            {groupPagos(data.results).map((item) => item.kind === 'combo' ? (
+              <PagoCardGroup
+                key={`${item.alquiler.id}-${item.garantia.id}`}
+                alquiler={item.alquiler}
+                garantia={item.garantia}
+                onEdit={openEdit}
+                onView={setViewTarget}
+                onCobrar={(alquiler, garantia) => { setComboCobrar({ alquiler, garantia }); setComboError('') }}
+              />
+            ) : (
+              <PagoCard key={item.pago.id} p={item.pago} onEdit={openEdit} onView={setViewTarget} onCobrar={openCobrar} />
             ))}
           </div>
           <Pagination count={data.count} page={page} onChange={setPage} />
@@ -300,6 +332,17 @@ export default function PagosPage() {
           apiError={apiError}
         />
       </Modal>
+
+      {comboCobrar && (
+        <CobrarComboModal
+          alquiler={comboCobrar.alquiler}
+          garantia={comboCobrar.garantia}
+          onConfirm={handleComboCobrar}
+          onCancel={() => setComboCobrar(null)}
+          isLoading={comboSaving}
+          apiError={comboError}
+        />
+      )}
 
       <ConfirmDialog
         isOpen={!!deleteTarget}

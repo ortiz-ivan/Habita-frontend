@@ -20,6 +20,7 @@ const schema = z.object({
   inquilino:     z.coerce.number().int().min(1, 'Seleccioná un inquilino'),
   fecha_inicio:  z.string().min(1, 'Requerido'),
   fecha_fin:     z.string().min(1, 'Requerido'),
+  dia_pago:      z.coerce.number().int().min(1, 'Requerido').max(31, 'Máximo 31'),
   monto_mensual: z.coerce.number().int().min(1, 'Requerido'),
   deposito:      z.coerce.number().int().min(0, 'Mínimo 0'),
   estado:        z.enum(['activo', 'finalizado', 'cancelado', 'moroso']),
@@ -60,7 +61,7 @@ export default function ContratoForm({ defaultValues, onSubmit, onCancel, isLoad
           const fin   = new Date(today)
           fin.setMonth(fin.getMonth() + 6)
           const fmt = (d: Date) => d.toISOString().slice(0, 10)
-          return { estado: 'activo' as const, deposito: 0, observacion: '', fecha_inicio: fmt(today), fecha_fin: fmt(fin) }
+          return { estado: 'activo' as const, deposito: 0, observacion: '', fecha_inicio: fmt(today), fecha_fin: fmt(fin), dia_pago: today.getDate() }
         })(),
   })
 
@@ -92,6 +93,12 @@ export default function ContratoForm({ defaultValues, onSubmit, onCancel, isLoad
   useEffect(() => {
     if (!dirtyFields.deposito) setValue('deposito', montoMensual || 0)
   }, [montoMensual]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fechaInicio = watch('fecha_inicio')
+  useEffect(() => {
+    if (defaultValues?.id || dirtyFields.dia_pago || !fechaInicio) return
+    setValue('dia_pago', new Date(fechaInicio + 'T12:00:00').getDate())
+  }, [fechaInicio]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeSubmodal = () => { setSubmodal(null); setSubError('') }
 
@@ -181,6 +188,16 @@ export default function ContratoForm({ defaultValues, onSubmit, onCancel, isLoad
               />
             </FormField>
           </div>
+          <FormField label="Día de pago (día del mes)" error={errors.dia_pago}>
+            <input
+              type="number"
+              min={1}
+              max={31}
+              {...register('dia_pago')}
+              className={inputClass}
+              placeholder="Ej: 5"
+            />
+          </FormField>
         </FormSection>
 
         <FormSection label="Condiciones económicas">
@@ -215,14 +232,16 @@ export default function ContratoForm({ defaultValues, onSubmit, onCancel, isLoad
               </div>
             </div>
           )}
-          <FormField label="Estado" error={errors.estado}>
-            <SelectInput {...register('estado')}>
-              <option value="activo">Activo</option>
-              <option value="finalizado">Finalizado</option>
-              <option value="cancelado">Cancelado</option>
-              <option value="moroso">Moroso</option>
-            </SelectInput>
-          </FormField>
+          {defaultValues?.id && (
+            <FormField label="Estado" error={errors.estado}>
+              <SelectInput {...register('estado')}>
+                <option value="activo">Activo</option>
+                <option value="finalizado">Finalizado</option>
+                <option value="cancelado">Cancelado</option>
+                <option value="moroso">Moroso</option>
+              </SelectInput>
+            </FormField>
+          )}
         </FormSection>
 
         <FormSection label="Observaciones">

@@ -36,7 +36,10 @@ export const estadoPills: PillEntry[] = [
   ...Object.entries(estadoConfig).map(([id, cfg]) => ({ id, ...cfg })),
 ]
 
+export const DEFAULT_PERIODO = 'hasta_este_mes'
+
 export const periodoPills: { id: string; label: string }[] = [
+  { id: DEFAULT_PERIODO, label: 'Hasta este mes' },
   { id: '',              label: 'Todo el tiempo' },
   { id: 'este_mes',     label: 'Este mes'        },
   { id: 'mes_anterior', label: 'Mes anterior'    },
@@ -44,7 +47,7 @@ export const periodoPills: { id: string; label: string }[] = [
 ]
 
 export const periodoLabel: Record<string, string> = {
-  este_mes: 'Este mes', mes_anterior: 'Mes anterior', este_anio: 'Este año',
+  hasta_este_mes: 'Hasta este mes', este_mes: 'Este mes', mes_anterior: 'Mes anterior', este_anio: 'Este año',
 }
 
 export interface PeriodoFechasResult {
@@ -61,6 +64,8 @@ export function getPeriodoFechas(periodo: string, diaInicio = 1): PeriodoFechasR
   const fmt = (date: Date) => date.toISOString().split('T')[0]
 
   if (periodo === 'este_anio') return { fecha_desde: `${y}-01-01`, fecha_hasta: `${y}-12-31` }
+
+  if (periodo === 'hasta_este_mes') return { fecha_hasta: fmt(new Date(y, m + 1, 0)) }
 
   const cycleOffset = d >= dia ? 0 : -1
 

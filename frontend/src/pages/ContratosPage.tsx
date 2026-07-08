@@ -21,6 +21,11 @@ import { estadoConfig, estadoPills } from '../lib/constants/contratos'
 
 const inpFilter = 'border border-border-strong rounded-lg py-2 text-[13px] bg-surface-2 text-stone-dark placeholder:text-[#55554f] focus:outline-none focus:ring-[3px] focus:ring-brand/15 focus:border-brand transition-all'
 
+function fechaConDiaPago(year: number, month: number, diaPago: number): Date {
+  const diasEnMes = new Date(year, month + 1, 0).getDate()
+  return new Date(year, month, Math.min(diaPago, diasEnMes), 12)
+}
+
 interface KpiCardProps {
   label: string
   value?: number
@@ -160,8 +165,12 @@ export default function ContratosPage() {
           }
 
           if (contrato.fecha_fin) {
-            const fin     = new Date(contrato.fecha_fin + 'T12:00:00')
-            const current = new Date(contrato.fecha_inicio + 'T12:00:00')
+            const fin      = new Date(contrato.fecha_fin + 'T12:00:00')
+            const inicio   = new Date(contrato.fecha_inicio + 'T12:00:00')
+            // La API no siempre devuelve dia_pago en la respuesta de creación:
+            // usamos el valor enviado en el formulario en vez de contrato.dia_pago.
+            const diaPago  = data.dia_pago ?? inicio.getDate()
+            let current    = fechaConDiaPago(inicio.getFullYear(), inicio.getMonth(), diaPago)
             while (current < fin) {
               promises.push(pagosService.create({
                 contrato:          contrato.id,
@@ -173,7 +182,7 @@ export default function ContratosPage() {
                 estado:            'pendiente',
                 observacion:       '',
               }))
-              current.setMonth(current.getMonth() + 1)
+              current = fechaConDiaPago(current.getFullYear(), current.getMonth() + 1, diaPago)
             }
           }
 
